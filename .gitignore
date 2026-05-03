@@ -1,0 +1,12 @@
+.wrangler/
+.DS_Store
+node_modules/
+
+.env
+.dev.vars
+
+data/memory.json
+data/ocr/
+data/materials_md/
+*.bak
+*.log

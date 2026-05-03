@@ -1,0 +1,15 @@
+{
+  "name": "luckee-memory",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node server.js",
+    "cf:dev": "wrangler pages dev public --d1 DB=luckee_memory",
+    "cf:migrate:local": "wrangler d1 migrations apply luckee_memory --local",
+    "cf:migrate": "wrangler d1 migrations apply luckee_memory --remote",
+    "cf:deploy": "wrangler pages deploy public --project-name luckee-memory"
+  },
+  "devDependencies": {
+    "wrangler": "^4.13.0"
+  }
+}

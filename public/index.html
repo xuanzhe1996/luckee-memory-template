@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>课牍记 · 背诵</title>
+  <script>
+    if (location.protocol === "file:") {
+      location.replace("http://127.0.0.1:4173/");
+    }
+  </script>
+  <link rel="stylesheet" href="./styles.css?v=20260425-2">
+</head>
+<body class="auth-checking">
+  <section id="login-screen" class="login-screen hidden" aria-label="访问密码">
+    <form id="login-form" class="login-card">
+      <div class="login-scene" aria-hidden="true">
+        <span class="lamp"></span>
+        <img class="girl-asset login-girl" src="./assets/study-girl.svg" alt="">
+      </div>
+      <h2>课牍记</h2>
+      <p>输入访问密码后开始背诵。</p>
+      <label class="field">
+        <span>访问密码</span>
+        <input id="access-password" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="primary" type="submit">进入</button>
+      <p id="login-error" class="login-error" role="alert"></p>
+    </form>
+  </section>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">记</div>
+        <div>
+          <h1>课牍记</h1>
+          <p>小灯陪背 · 图片默背 · 薄弱回攻</p>
+        </div>
+      </div>
+      <section class="companion-card">
+        <div class="desk-scene desk-scene-small" aria-label="台灯陪背女孩" role="img">
+          <span class="lamp lamp-small"></span>
+          <img class="girl-asset girl-card" src="./assets/study-girl.svg" alt="自绘陪背女孩">
+        </div>
+        <div>
+          <strong>今日陪背</strong>
+          <span>把薄弱点一朵一朵种稳。</span>
+        </div>
+      </section>
+      <div class="stats">
+        <div><strong id="stat-total">0</strong><span>总卡片</span></div>
+        <div><strong id="stat-fresh">0</strong><span>新卡</span></div>
+        <div><strong id="stat-review">0</strong><span>待复习</span></div>
+        <div><strong id="stat-weak">0</strong><span>薄弱点</span></div>
+        <div><strong id="stat-learned">0</strong><span>已安排</span></div>
+      </div>
+      <label class="field">
+        <span>题库</span>
+        <select id="deck-select"></select>
+      </label>
+      <div class="settings-grid">
+        <label class="field">
+          <span>每日新卡</span>
+          <input id="max-new" type="number" min="1" max="500">
+        </label>
+        <label class="field">
+          <span>每日复习</span>
+          <input id="max-review" type="number" min="1" max="1000">
+        </label>
+      </div>
+      <button id="save-settings" class="secondary">保存设置</button>
+      <button id="start-session" class="primary">开始背诵</button>
+      <a class="secondary manage-link" href="./manage.html">管理题库</a>
+      <button id="export-memory" class="secondary">导出记忆</button>
+      <textarea id="export-box" readonly placeholder="导出的记忆数据会出现在这里"></textarea>
+    </aside>
+
+    <main class="main">
+      <nav class="view-switch" aria-label="页面视图">
+        <button id="show-overview" class="view-tab active" type="button">总览</button>
+        <button id="show-progress" class="view-tab" type="button">数据反馈</button>
+      </nav>
+      <section id="empty-view" class="panel dashboard-panel">
+        <div class="welcome-scene">
+          <div>
+            <h2>先导入资料，再开始背诵</h2>
+            <p>左侧选择主线或辅助题库，开始今日背诵。</p>
+          </div>
+          <div class="garden-study" aria-label="自绘女孩在花园学习" role="img">
+            <div class="sun-glow"></div>
+            <div class="rose-arch"></div>
+            <div class="study-book"></div>
+            <div class="writing-pencil"></div>
+            <img class="girl-asset girl-garden" src="./assets/study-girl.svg" alt="自绘女孩在花园学习">
+            <div class="flower flower-a"></div>
+            <div class="flower flower-b"></div>
+            <div class="flower flower-c"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="deck-browser" class="panel deck-browser dashboard-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>小节卡片索引</h2>
+            <p id="deck-browser-hint">选择左侧题库后，可以滚动查看卡片，点任意一张开始背。</p>
+          </div>
+          <div class="panel-actions">
+            <button id="load-due-browser" class="secondary compact" type="button">只看待复习</button>
+            <button id="refresh-deck-browser" class="secondary compact" type="button">刷新索引</button>
+          </div>
+        </div>
+        <div id="deck-card-list" class="deck-card-list">
+          <p class="muted">正在读取卡片……</p>
+        </div>
+      </section>
+
+      <section id="progress-panel" class="panel progress-panel dashboard-panel hidden">
+        <div class="panel-heading">
+          <div>
+            <h2>记忆时辰图</h2>
+            <p>按每天背诵结果看节奏、正确率和薄弱点。</p>
+          </div>
+          <button id="refresh-progress" class="secondary compact">刷新</button>
+        </div>
+        <div class="progress-layout">
+          <div>
+            <h3>近 14 日背诵量</h3>
+            <div id="review-bars" class="bar-chart"></div>
+          </div>
+          <div>
+            <h3>正确率走势</h3>
+            <svg id="accuracy-chart" class="line-chart" viewBox="0 0 320 150" role="img" aria-label="正确率走势"></svg>
+          </div>
+        </div>
+        <div class="progress-summary">
+          <div><strong id="progress-total">0</strong><span>累计复习</span></div>
+          <div><strong id="progress-remembered">0</strong><span>记得较稳</span></div>
+          <div><strong id="progress-weak">0</strong><span>薄弱命中</span></div>
+        </div>
+        <div id="weak-list" class="weak-list"></div>
+      </section>
+
+      <section id="review-view" class="panel hidden">
+        <button id="back-dashboard" class="secondary compact back-dashboard">返回总览</button>
+        <div class="review-companion">
+          <div class="desk-scene review-desk" aria-label="写字陪背女孩" role="img">
+            <span class="lamp"></span>
+            <img class="girl-asset girl-mini" src="./assets/study-girl.svg" alt="自绘陪背女孩">
+            <span class="tiny-paper"></span>
+            <span class="tiny-pen"></span>
+          </div>
+          <span>先默写，再开卷；今天只攻这一页。</span>
+        </div>
+        <div class="review-top">
+          <span id="card-deck">题库</span>
+          <span id="card-counter">0 / 0</span>
+        </div>
+        <div class="progress"><div id="progress-fill"></div></div>
+        <h2 id="card-question"></h2>
+        <p id="card-prompt" class="prompt"></p>
+
+        <div id="card-content" class="card-content"></div>
+
+        <div class="note-tools">
+          <textarea id="self-note" placeholder="默写/复述在这里。图片卡可以先写结构，再点显示答案对照。"></textarea>
+          <div class="voice-row">
+            <button id="voice-note" class="secondary compact" type="button" aria-pressed="false">语音转文字</button>
+            <span id="voice-status">可用时会请求麦克风权限</span>
+          </div>
+        </div>
+        <div class="review-controls">
+          <label class="mask-toggle">
+            <input id="mask-process-groups" type="checkbox" checked>
+            <span>遮挡（启动/规划/执行/监控/收尾）</span>
+          </label>
+          <button id="prev-card" class="secondary" type="button">上一张</button>
+          <button id="skip-card" class="secondary" type="button">下一张 / 跳过</button>
+          <button id="show-answer" class="primary" type="button">显示答案 / 对照原图</button>
+        </div>
+        <div id="answer-actions" class="actions hidden">
+          <button data-quality="1" class="danger">完全懵了<span>&lt;10m</span></button>
+          <button data-quality="3" class="warn">勉强想出<span>1d</span></button>
+          <button data-quality="4" class="good">基本记得<span>3d</span></button>
+          <button data-quality="5" class="easy">倒背如流<span>递增</span></button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="./app.js?v=20260429-newcards-order"></script>
+</body>
+</html>

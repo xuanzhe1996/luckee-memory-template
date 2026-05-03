@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>课牍记 · 卡片管理</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f1117;--card:#1a1d27;--card2:#252836;--accent:#6c63ff;--accent2:#8b83ff;--text:#e4e4e7;--text2:#9ca3af;--border:#2d3042;--danger:#ef4444;--success:#22c55e;--warn:#f59e0b;--radius:12px}
+body{font-family:'Inter','SF Pro',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--accent2);text-decoration:none}
+
+.header{background:linear-gradient(135deg,#1e1b4b,#312e81);padding:20px 24px;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--border)}
+.header h1{font-size:20px;font-weight:700;background:linear-gradient(135deg,#a78bfa,#6366f1);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header .back{font-size:14px;padding:6px 14px;background:rgba(255,255,255,.08);border-radius:8px;color:var(--text2);transition:.2s}
+.header .back:hover{background:rgba(255,255,255,.15)}
+.header .stats{margin-left:auto;font-size:13px;color:var(--text2)}
+
+.manager-shell{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100vh - 73px)}
+.deck-sidebar{background:#12151f;border-right:1px solid var(--border);padding:18px;overflow-y:auto;max-height:calc(100vh - 73px);position:sticky;top:0}
+.sidebar-title{font-size:13px;color:var(--text2);letter-spacing:.08em;margin:0 0 12px;text-transform:uppercase}
+.index-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.summary-chip{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:10px}
+.summary-chip strong{display:block;color:var(--accent2);font-size:18px;margin-bottom:3px}
+.summary-chip span{font-size:11px;color:var(--text2)}
+.index-group{margin-bottom:16px}
+.index-group h2{font-size:13px;color:var(--text2);margin-bottom:8px;font-weight:700}
+.deck-node{width:100%;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;text-align:left;padding:10px 12px;margin-bottom:6px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.04);color:var(--text);cursor:pointer}
+.deck-node:hover{border-color:var(--accent)}
+.deck-node.active{background:rgba(108,99,255,.18);border-color:var(--accent)}
+.deck-node span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deck-node.child{margin-left:16px;width:calc(100% - 16px);background:rgba(255,255,255,.025)}
+.deck-node.child span:first-child::before{content:"↳ ";color:var(--text2)}
+.deck-count{font-size:12px;color:var(--text2);background:rgba(255,255,255,.08);border-radius:999px;padding:2px 8px}
+.manager-main{min-width:0;background:var(--bg)}
+.toolbar{padding:16px 24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:var(--card);border-bottom:1px solid var(--border)}
+.toolbar input[type=text]{flex:1;min-width:200px;padding:10px 14px;background:var(--card2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;outline:none;transition:.2s}
+.toolbar input:focus{border-color:var(--accent)}
+.toolbar select{padding:10px 14px;background:var(--card2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;outline:none;cursor:pointer}
+.btn{padding:10px 18px;border:none;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent2)}
+.btn-success{background:var(--success);color:#fff}.btn-success:hover{opacity:.9}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{opacity:.9}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--text2)}.btn-ghost:hover{background:rgba(255,255,255,.12)}
+.btn-warn{background:var(--warn);color:#000}.btn-warn:hover{opacity:.9}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px}
+
+.card-list{padding:16px 24px;display:flex;flex-direction:column;gap:8px}
+.card-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:grid;grid-template-columns:1fr auto;gap:12px;transition:.2s;cursor:pointer}
+.card-item:hover{border-color:var(--accent);transform:translateY(-1px)}
+.card-item.selected{border-color:var(--accent);background:rgba(99,102,241,.08)}
+.card-q{font-size:14px;font-weight:600;line-height:1.5;word-break:break-word}
+.card-a{font-size:13px;color:var(--text2);line-height:1.5;margin-top:4px;word-break:break-word;max-height:60px;overflow:hidden;text-overflow:ellipsis}
+.card-meta{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.card-tag{font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(99,102,241,.15);color:var(--accent2)}
+.card-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+
+.pagination{padding:16px 24px;display:flex;justify-content:center;gap:8px;align-items:center}
+.pagination span{color:var(--text2);font-size:13px}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:none;justify-content:center;align-items:flex-start;padding:40px 20px;overflow-y:auto}
+.modal-overlay.active{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;width:100%;max-width:640px;padding:24px}
+.modal h2{font-size:18px;margin-bottom:20px;font-weight:700}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;color:var(--text2);margin-bottom:6px;font-weight:500}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:10px 14px;background:var(--card2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;outline:none;font-family:inherit}
+.form-group textarea{min-height:100px;resize:vertical}
+.form-group input:focus,.form-group textarea:focus{border-color:var(--accent)}
+.form-group input[readonly],.form-group textarea[readonly]{opacity:.72;cursor:not-allowed;border-color:var(--border)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.option-row{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--radius);color:var(--text2);font-size:13px;line-height:1.5}
+.option-row input{width:auto;margin-top:3px}
+.option-row strong{color:var(--text);display:block;font-size:13px}
+.modal-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:20px}
+
+/* Upload area */
+.upload-area{border:2px dashed var(--border);border-radius:var(--radius);padding:40px;text-align:center;color:var(--text2);cursor:pointer;transition:.2s}
+.upload-area:hover,.upload-area.dragover{border-color:var(--accent);background:rgba(99,102,241,.05)}
+.upload-area input{display:none}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:var(--radius);font-size:14px;font-weight:500;z-index:200;animation:slideUp .3s ease}
+.toast-success{background:var(--success);color:#fff}
+.toast-error{background:var(--danger);color:#fff}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.empty{text-align:center;padding:60px 20px;color:var(--text2)}
+.empty .icon{font-size:48px;margin-bottom:16px}
+
+.loading{text-align:center;padding:40px;color:var(--text2)}
+
+@media(max-width:640px){
+  .manager-shell{grid-template-columns:1fr}
+  .deck-sidebar{position:relative;max-height:none;border-right:none;border-bottom:1px solid var(--border)}
+  .toolbar{flex-direction:column}
+  .toolbar input[type=text]{min-width:100%}
+  .card-item{grid-template-columns:1fr}
+  .card-actions{flex-direction:row}
+  .form-row{grid-template-columns:1fr}
+  .header{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a href="/" class="back">← 返回学习</a>
+  <h1>📚 卡片管理</h1>
+  <div class="stats" id="statsText">加载中...</div>
+</div>
+
+<div class="manager-shell">
+  <aside class="deck-sidebar">
+    <p class="sidebar-title">层级索引</p>
+    <div class="index-summary">
+      <div class="summary-chip"><strong id="sumAll">0</strong><span>全部</span></div>
+      <div class="summary-chip"><strong id="sumMain">0</strong><span>主线</span></div>
+      <div class="summary-chip"><strong id="sumAux">0</strong><span>辅助</span></div>
+    </div>
+    <div id="deckIndex"></div>
+  </aside>
+  <main class="manager-main">
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="🔍 搜索卡片（问题/答案/章节）">
+      <select id="deckFilter"><option value="">全部题库</option></select>
+      <button class="btn btn-primary" onclick="showCreateModal()">＋ 新建卡片</button>
+      <button class="btn btn-warn" onclick="showImportModal()">📤 导入JSON</button>
+      <button class="btn btn-ghost" onclick="seedFromStatic()">🔄 同步静态卡片</button>
+    </div>
+
+    <div class="card-list" id="cardList"><div class="loading">加载中...</div></div>
+
+    <div class="pagination" id="pagination"></div>
+  </main>
+</div>
+
+<!-- Create/Edit Modal -->
+<div class="modal-overlay" id="editModal">
+<div class="modal">
+  <h2 id="modalTitle">新建卡片</h2>
+  <input type="hidden" id="editId">
+  <label class="option-row" id="lockTextRow">
+    <input type="checkbox" id="lockTextFields" onchange="setTextLocked(this.checked)">
+    <span><strong>保护这张卡片正文</strong>勾选后仅查看问题、答案和口诀，避免编辑时误改；不勾选时原有卡片也可以正常修改。</span>
+  </label>
+  <div class="form-row">
+    <div class="form-group">
+      <label>题库 ID</label>
+      <input type="text" id="editDeck" placeholder="main-process-itto-integration">
+    </div>
+    <div class="form-group">
+      <label>题库标题</label>
+      <input type="text" id="editDeckTitle" placeholder="主线｜自定义资料">
+    </div>
+  </div>
+  <div class="form-group">
+    <label>问题 ✨</label>
+    <textarea id="editQuestion" placeholder="输入问题"></textarea>
+  </div>
+  <div class="form-group">
+    <label>答案</label>
+    <textarea id="editAnswer" placeholder="输入答案（支持**加粗**标记重点）" style="min-height:140px"></textarea>
+  </div>
+  <div class="form-group">
+    <label>口诀 / 助记</label>
+    <input type="text" id="editMnemonic" placeholder="可选">
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>章节</label>
+      <input type="text" id="editChapter" placeholder="自定义章节">
+    </div>
+    <div class="form-group">
+      <label>学习模式</label>
+      <select id="editStudyMode">
+        <option value="recite">背诵</option>
+        <option value="understanding-recite">理解性背诵</option>
+        <option value="understand">理解</option>
+        <option value="name-recite">名字背诵</option>
+      </select>
+    </div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('editModal')">取消</button>
+    <button class="btn btn-primary" onclick="saveCard()">💾 保存</button>
+  </div>
+</div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal-overlay" id="importModal">
+<div class="modal">
+  <h2>📤 导入卡片 JSON</h2>
+  <div class="form-group">
+    <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+      <div class="icon">📁</div>
+      <p>点击或拖拽 JSON 文件到此处</p>
+      <p style="font-size:12px;margin-top:8px">支持单卡和批量导入格式</p>
+      <input type="file" id="fileInput" accept=".json" onchange="handleFileSelect(event)">
+    </div>
+  </div>
+  <div class="form-group">
+    <label>或直接粘贴 JSON</label>
+    <textarea id="importJson" placeholder='[{"id":"xxx","question":"...","answer":"..."}]' style="min-height:160px;font-family:monospace;font-size:12px"></textarea>
+  </div>
+  <label class="option-row">
+    <input type="checkbox" id="preserveExistingText" checked>
+    <span><strong>导入时保护同 ID 已有卡片正文</strong>如果导入文件里有相同 id，只更新题库、章节、标签等信息，不覆盖已有的问题、答案和口诀。取消勾选才会整体覆盖。</span>
+  </label>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('importModal')">取消</button>
+    <button class="btn btn-warn" onclick="doImport()">📤 导入</button>
+  </div>
+</div>
+</div>
+
+<script>
+const API = '/api';
+let currentPage = 1;
+let currentSearch = '';
+let currentDeck = '';
+let decks = [];
+
+// ---- Init ----
+document.getElementById('searchInput').addEventListener('input', debounce(() => {
+  currentSearch = document.getElementById('searchInput').value;
+  currentPage = 1;
+  loadCards();
+}, 400));
+
+document.getElementById('deckFilter').addEventListener('change', () => {
+  currentDeck = document.getElementById('deckFilter').value;
+  if (currentDeck === '__all') currentDeck = '';
+  currentPage = 1;
+  markActiveDeck();
+  loadCards();
+});
+
+// Drag & drop
+const uploadArea = document.getElementById('uploadArea');
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+uploadArea.addEventListener('drop', e => { e.preventDefault(); uploadArea.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+
+init();
+
+async function init() {
+  await loadDecks();
+  await loadCards();
+}
+
+async function apiFetch(path, opts = {}) {
+  const res = await fetch(API + path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts
+  });
+  return res.json();
+}
+
+// ---- Load Data ----
+async function loadDecks() {
+  try {
+    const data = await apiFetch('/decks');
+    decks = data;
+    const sel = document.getElementById('deckFilter');
+    const concrete = data.filter(d => !d.id.startsWith('__'));
+    const parents = concrete.filter(d => !d.parentId);
+    const childrenByParent = new Map();
+    concrete.filter(d => d.parentId).forEach(deck => {
+      if (!childrenByParent.has(deck.parentId)) childrenByParent.set(deck.parentId, []);
+      childrenByParent.get(deck.parentId).push(deck);
+    });
+    sel.innerHTML = `
+      <option value="__all">全部题库</option>
+      <option value="__main">全部主线资料</option>
+      <option value="__aux">全部辅助资料</option>
+    `;
+    parents.forEach(deck => {
+      const children = childrenByParent.get(deck.id) || [];
+      sel.innerHTML += `<option value="${deck.id}">全部：${deck.title} (${deck.count})</option>`;
+      if (children.length) {
+        sel.innerHTML += `<optgroup label="${deck.title} 小节">`;
+        children.forEach(child => {
+          sel.innerHTML += `<option value="${child.id}">${child.title} (${child.count})</option>`;
+        });
+        sel.innerHTML += `</optgroup>`;
+      }
+    });
+    sel.value = currentDeck || '__all';
+    renderDeckIndex();
+  } catch(e) { console.error(e); }
+}
+
+function renderDeckIndex() {
+  const all = decks.find(d => d.id === '__all')?.count || 0;
+  const main = decks.find(d => d.id === '__main')?.count || 0;
+  const aux = decks.find(d => d.id === '__aux')?.count || 0;
+  document.getElementById('sumAll').textContent = all;
+  document.getElementById('sumMain').textContent = main;
+  document.getElementById('sumAux').textContent = aux;
+
+  const concrete = decks.filter(d => !d.id.startsWith('__'));
+  const mainParents = concrete.filter(d => d.id.startsWith('main-') && !d.parentId);
+  const childrenByParent = new Map();
+  concrete.filter(d => d.parentId).forEach(deck => {
+    if (!childrenByParent.has(deck.parentId)) childrenByParent.set(deck.parentId, []);
+    childrenByParent.get(deck.parentId).push(deck);
+  });
+  const auxDecks = concrete.filter(d => d.id.startsWith('aux-'));
+  const otherDecks = concrete.filter(d => !d.id.startsWith('main-') && !d.id.startsWith('aux-'));
+  const mainHtml = mainParents.map(deck => {
+    const children = (childrenByParent.get(deck.id) || [])
+      .map(child => deckNode(child, true))
+      .join('');
+    return deckNode(deck) + children;
+  }).join('');
+  const section = (title, items) => items.length ? `
+    <section class="index-group">
+      <h2>${title}</h2>
+      ${items.map(deckNode).join('')}
+    </section>
+  ` : '';
+  const htmlSection = (title, html) => html ? `
+    <section class="index-group">
+      <h2>${title}</h2>
+      ${html}
+    </section>
+  ` : '';
+
+  document.getElementById('deckIndex').innerHTML = `
+    <section class="index-group">
+      <h2>总览</h2>
+      ${deckNode({ id: '__all', title: '全部资料', count: all })}
+      ${deckNode({ id: '__main', title: '全部主线资料', count: main })}
+      ${deckNode({ id: '__aux', title: '全部辅助资料', count: aux })}
+    </section>
+    ${htmlSection('主线资料', mainHtml)}
+    ${section('辅助资料', auxDecks)}
+    ${section('其他', otherDecks)}
+  `;
+  markActiveDeck();
+}
+
+function deckNode(deck, child = false) {
+  const active = deck.id === (currentDeck || '__all') ? ' active' : '';
+  return `<button class="deck-node${child ? ' child' : ''}${active}" type="button" onclick="selectDeck('${deck.id}')">
+    <span>${escHtml(deck.title)}</span>
+    <span class="deck-count">${deck.count}</span>
+  </button>`;
+}
+
+function selectDeck(deckId) {
+  currentDeck = deckId === '__all' ? '' : deckId;
+  currentPage = 1;
+  document.getElementById('deckFilter').value = currentDeck || '__all';
+  markActiveDeck();
+  loadCards();
+}
+
+function markActiveDeck() {
+  document.querySelectorAll('.deck-node').forEach(node => node.classList.remove('active'));
+  const activeId = currentDeck || '__all';
+  document.querySelectorAll('.deck-node').forEach(node => {
+    if (node.getAttribute('onclick')?.includes(`'${activeId}'`)) node.classList.add('active');
+  });
+}
+
+async function loadCards() {
+  const list = document.getElementById('cardList');
+  list.innerHTML = '<div class="loading">加载中...</div>';
+
+  try {
+    const params = new URLSearchParams({ page: currentPage, limit: 50 });
+    if (currentSearch) params.set('q', currentSearch);
+    if (currentDeck) params.set('deck', currentDeck);
+
+    const data = await apiFetch(`/cards?${params}`);
+    document.getElementById('statsText').textContent = `共 ${data.total} 张卡片`;
+
+    if (!data.cards.length) {
+      list.innerHTML = `<div class="empty"><div class="icon">📭</div><p>没有找到卡片</p><p style="margin-top:8px;font-size:13px">点击"同步静态卡片"将现有题库导入数据库</p></div>`;
+      document.getElementById('pagination').innerHTML = '';
+      return;
+    }
+
+    list.innerHTML = data.cards.map(card => `
+      <div class="card-item" data-id="${card.id}">
+        <div>
+          <div class="card-q">${escHtml(card.question)}</div>
+          <div class="card-a">${escHtml((card.answer||'').slice(0,150))}</div>
+          <div class="card-meta">
+            <span class="card-tag">${escHtml(card.deckTitle||card.deck||'')}</span>
+            ${card.chapter ? `<span class="card-tag">${escHtml(card.chapter)}</span>` : ''}
+            ${card.studyModeLabel ? `<span class="card-tag">${escHtml(card.studyModeLabel)}</span>` : ''}
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-ghost btn-sm" onclick="editCard('${card.id}')">✏️ 编辑</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteCard('${card.id}')">🗑 删除</button>
+        </div>
+      </div>
+    `).join('');
+
+    // Pagination
+    const totalPages = Math.ceil(data.total / data.limit);
+    const pag = document.getElementById('pagination');
+    if (totalPages <= 1) { pag.innerHTML = ''; return; }
+    pag.innerHTML = `
+      <button class="btn btn-ghost btn-sm" onclick="goPage(${currentPage-1})" ${currentPage<=1?'disabled':''}>‹ 上一页</button>
+      <span>${currentPage} / ${totalPages}</span>
+      <button class="btn btn-ghost btn-sm" onclick="goPage(${currentPage+1})" ${currentPage>=totalPages?'disabled':''}>下一页 ›</button>
+    `;
+  } catch(e) {
+    list.innerHTML = `<div class="empty"><div class="icon">⚠️</div><p>加载失败：${e.message}</p><p style="margin-top:8px;font-size:13px">如果是首次使用，请先运行数据库迁移</p></div>`;
+  }
+}
+
+function goPage(p) { currentPage = p; loadCards(); }
+
+// ---- CRUD ----
+function showCreateModal() {
+  document.getElementById('modalTitle').textContent = '新建卡片';
+  document.getElementById('editId').value = '';
+  document.getElementById('lockTextFields').checked = false;
+  setTextLocked(false);
+  document.getElementById('editDeck').value = '';
+  document.getElementById('editDeckTitle').value = '';
+  document.getElementById('editQuestion').value = '';
+  document.getElementById('editAnswer').value = '';
+  document.getElementById('editMnemonic').value = '';
+  document.getElementById('editChapter').value = '';
+  document.getElementById('editStudyMode').value = 'recite';
+  document.getElementById('editModal').classList.add('active');
+}
+
+async function editCard(id) {
+  const params = new URLSearchParams({ q: id, limit: 1 });
+  const data = await apiFetch(`/cards?${params}`);
+  const card = data.cards?.[0];
+  if (!card) return toast('找不到该卡片', 'error');
+
+  document.getElementById('modalTitle').textContent = '编辑卡片';
+  document.getElementById('editId').value = card.id;
+  document.getElementById('lockTextFields').checked = false;
+  setTextLocked(false);
+  document.getElementById('editDeck').value = card.deck || '';
+  document.getElementById('editDeckTitle').value = card.deckTitle || '';
+  document.getElementById('editQuestion').value = card.question || '';
+  document.getElementById('editAnswer').value = card.answer || '';
+  document.getElementById('editMnemonic').value = card.mnemonic || '';
+  document.getElementById('editChapter').value = card.chapter || '';
+  document.getElementById('editStudyMode').value = card.studyMode || 'recite';
+  document.getElementById('editModal').classList.add('active');
+}
+
+function setTextLocked(locked) {
+  ['editQuestion', 'editAnswer', 'editMnemonic'].forEach(id => {
+    document.getElementById(id).readOnly = locked;
+  });
+}
+
+async function saveCard() {
+  const id = document.getElementById('editId').value;
+  const modeSelect = document.getElementById('editStudyMode');
+  const card = {
+    id: id || undefined,
+    deck: document.getElementById('editDeck').value,
+    deckTitle: document.getElementById('editDeckTitle').value,
+    question: document.getElementById('editQuestion').value,
+    answer: document.getElementById('editAnswer').value,
+    mnemonic: document.getElementById('editMnemonic').value,
+    chapter: document.getElementById('editChapter').value,
+    studyMode: modeSelect.value,
+    studyModeLabel: modeSelect.options[modeSelect.selectedIndex].text,
+    type: 'text',
+    kind: 'main',
+  };
+
+  if (!card.question.trim()) return toast('问题不能为空', 'error');
+  if (!card.answer.trim()) return toast('答案不能为空', 'error');
+
+  try {
+    const method = id ? 'PUT' : 'POST';
+    await apiFetch('/cards', { method, body: JSON.stringify(card) });
+    toast(id ? '卡片已更新' : '卡片已创建', 'success');
+    closeModal('editModal');
+    loadCards();
+  } catch(e) {
+    toast('保存失败: ' + e.message, 'error');
+  }
+}
+
+async function deleteCard(id) {
+  if (!confirm('确定要删除这张卡片吗？')) return;
+  try {
+    await apiFetch('/cards', { method: 'DELETE', body: JSON.stringify({ id }) });
+    toast('已删除', 'success');
+    loadCards();
+  } catch(e) {
+    toast('删除失败: ' + e.message, 'error');
+  }
+}
+
+// ---- Import ----
+function showImportModal() {
+  document.getElementById('importJson').value = '';
+  document.getElementById('importModal').classList.add('active');
+}
+
+function handleFileSelect(e) {
+  handleFiles(e.target.files);
+}
+
+function handleFiles(files) {
+  if (!files.length) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('importJson').value = e.target.result;
+    toast('文件已加载，点击导入', 'success');
+  };
+  reader.readAsText(files[0]);
+}
+
+async function doImport() {
+  const raw = document.getElementById('importJson').value.trim();
+  if (!raw) return toast('请粘贴JSON数据', 'error');
+
+  try {
+    const parsed = JSON.parse(raw);
+    let cards;
+    if (Array.isArray(parsed)) {
+      cards = parsed;
+    } else if (parsed.cards && Array.isArray(parsed.cards)) {
+      cards = parsed.cards;
+    } else {
+      cards = [parsed];
+    }
+
+    const res = await apiFetch('/cards', {
+      method: 'POST',
+      body: JSON.stringify({
+        cards,
+        preserveExistingText: document.getElementById('preserveExistingText').checked
+      })
+    });
+
+    toast(`成功导入 ${res.imported || cards.length} 张卡片`, 'success');
+    closeModal('importModal');
+    loadCards();
+    loadDecks();
+  } catch(e) {
+    toast('导入失败: ' + e.message, 'error');
+  }
+}
+
+async function seedFromStatic() {
+  if (!confirm('将静态 cards.json 中的全部卡片导入数据库？\n已有同ID卡片会被覆盖。')) return;
+  try {
+    const res = await apiFetch('/cards/seed', { method: 'POST' });
+    toast(`同步完成！导入 ${res.imported} 张卡片`, 'success');
+    loadCards();
+    loadDecks();
+  } catch(e) {
+    toast('同步失败: ' + e.message, 'error');
+  }
+}
+
+// ---- Utils ----
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+function escHtml(s) { const d=document.createElement('div');d.textContent=s||'';return d.innerHTML; }
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+function toast(msg, type='success') {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) closeModal(el.id); });
+});
+</script>
+</body>
+</html>

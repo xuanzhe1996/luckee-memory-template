@@ -1,0 +1,2 @@
+ACCESS_PASSWORD=change-this-password
+ACCESS_SESSION_SECRET=change-this-to-a-long-random-string

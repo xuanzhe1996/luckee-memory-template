@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "mode": "append",
+  "deck": {
+    "id": "main-custom",
+    "title": "主线｜自定义资料",
+    "kind": "main"
+  },
+  "cards": [
+    {
+      "id": "main-custom-p001",
+      "deck": "main-custom",
+      "deckTitle": "主线｜自定义资料",
+      "type": "markdown",
+      "kind": "main",
+      "question": "第1页逐页默写",
+      "answer": "# 第1页\n\n## 本页主题\n- **主题名称**\n\n## 必背要点\n- **需要遮盖背诵的内容**\n\n## 默写提示\n- 先写标题，再写关键条目，最后核对顺序。",
+      "mnemonic": "口诀：如果有口诀，单独放这里；没有就留空或删除本字段。",
+      "chapter": "章节名",
+      "source": "资料文件名.pdf",
+      "page": 1,
+      "tags": [],
+      "warnings": []
+    }
+  ]
+}

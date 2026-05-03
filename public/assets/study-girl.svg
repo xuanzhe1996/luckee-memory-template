@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 260" role="img" aria-labelledby="title desc">
+  <title id="title">课牍记陪背女孩</title>
+  <desc id="desc">一个参考布偶质感绘制的双马尾女孩，穿奶黄色学习服。</desc>
+  <defs>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+      <feOffset dx="0" dy="4" result="off"/>
+      <feColorMatrix in="off" type="matrix" values="0 0 0 0 0.18 0 0 0 0 0.11 0 0 0 0 0.06 0 0 0 .22 0"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <linearGradient id="cloth" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#fff1a6"/>
+      <stop offset=".55" stop-color="#efe082"/>
+      <stop offset="1" stop-color="#dcc860"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#ffd0a5"/>
+      <stop offset="1" stop-color="#efaa78"/>
+    </linearGradient>
+    <pattern id="corduroy" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M1 0v8M5 0v8" stroke="#fff6bf" stroke-opacity=".38" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="240" height="260" rx="18" fill="#fff8e6"/>
+  <ellipse cx="120" cy="235" rx="58" ry="12" fill="#4b3826" opacity=".12"/>
+
+  <g filter="url(#soft)" stroke="#2d2119" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M61 75c-19 0-31 13-33 28 19 4 36-4 45-18z" fill="#3b2418"/>
+    <path d="M179 75c19 0 31 13 33 28-19 4-36-4-45-18z" fill="#3b2418"/>
+    <path d="M83 64c-14-3-29 1-40 12 14 10 33 8 45-2z" fill="#4a2c1d"/>
+    <path d="M157 64c14-3 29 1 40 12-14 10-33 8-45-2z" fill="#4a2c1d"/>
+
+    <path d="M73 55c8-22 86-22 94 0 12 31-3 69-47 69S61 86 73 55z" fill="url(#skin)"/>
+    <path d="M72 58c11-31 84-33 96 1-16-8-76-9-96-1z" fill="#322016"/>
+    <path d="M75 63c4-20 85-20 90 1-24-5-63-5-90-1z" fill="#3b2418" stroke-width="3"/>
+
+    <circle cx="97" cy="83" r="5" fill="#1c1714" stroke="none"/>
+    <circle cx="143" cy="83" r="5" fill="#1c1714" stroke="none"/>
+    <path d="M117 84c-3 8-2 13 4 14" fill="none" stroke="#b66a46" stroke-width="3"/>
+    <path d="M105 106c10 9 24 9 34 0" fill="none" stroke="#a94436" stroke-width="4"/>
+    <circle cx="83" cy="98" r="11" fill="#ef8882" opacity=".45" stroke="none"/>
+    <circle cx="157" cy="98" r="11" fill="#ef8882" opacity=".45" stroke="none"/>
+
+    <path d="M80 132c7-16 73-16 80 0l8 68c-28 15-68 15-96 0z" fill="url(#cloth)"/>
+    <path d="M80 132c7-16 73-16 80 0l8 68c-28 15-68 15-96 0z" fill="url(#corduroy)" opacity=".7" stroke="none"/>
+    <path d="M83 137c-18 12-26 34-23 57 11 0 19-6 24-18" fill="url(#cloth)"/>
+    <path d="M157 137c18 12 26 34 23 57-11 0-19-6-24-18" fill="url(#cloth)"/>
+    <circle cx="103" cy="143" r="4" fill="#fff6d0" stroke-width="2"/>
+    <circle cx="137" cy="143" r="4" fill="#fff6d0" stroke-width="2"/>
+    <path d="M120 130v74" stroke="#c7ad55" stroke-width="3"/>
+
+    <path d="M90 203v28" fill="none"/>
+    <path d="M150 203v28" fill="none"/>
+    <path d="M74 231h41c1 14-38 14-45 3 0-2 1-3 4-3z" fill="#eef0e8"/>
+    <path d="M126 231h41c3 0 4 1 4 3-7 11-46 11-45-3z" fill="#eef0e8"/>
+    <path d="M84 228v-18M156 228v-18" stroke="#f5d6b6" stroke-width="14"/>
+  </g>
+</svg>

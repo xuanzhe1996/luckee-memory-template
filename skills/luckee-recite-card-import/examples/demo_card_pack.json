@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "mode": "append",
+  "deck": {
+    "id": "main-project-management-demo",
+    "title": "主线｜项目管理演示题",
+    "kind": "main"
+  },
+  "cards": [
+    {
+      "id": "main-project-management-demo-charter",
+      "deck": "main-project-management-demo",
+      "deckTitle": "主线｜项目管理演示题",
+      "type": "text",
+      "kind": "main",
+      "question": "项目章程通常要明确哪些核心内容？",
+      "answer": "**项目目标**、**主要干系人**、**总体里程碑**、**初步风险**、**项目经理授权**。",
+      "mnemonic": "口诀：目标、人、点、险、权。",
+      "chapter": "项目启动",
+      "studyMode": "name-recite",
+      "studyModeLabel": "名字背诵",
+      "tags": ["project-management", "demo"]
+    },
+    {
+      "id": "main-project-management-demo-risk",
+      "deck": "main-project-management-demo",
+      "deckTitle": "主线｜项目管理演示题",
+      "type": "markdown",
+      "kind": "main",
+      "question": "风险应对策略有哪些？",
+      "answer": "# 风险应对策略\n\n## 负面风险\n- **规避**：改变计划以消除威胁。\n- **转移**：把风险影响转给第三方。\n- **减轻**：降低发生概率或影响。\n- **接受**：保留风险并准备应急储备。\n\n## 正面风险\n- **开拓**：确保机会发生。\n- **分享**：与第三方共同获取机会收益。\n- **提高**：提升机会发生概率或影响。\n- **接受**：在机会出现时利用它。",
+      "mnemonic": "口诀：负面规转减接，正面开享提接。",
+      "chapter": "风险管理",
+      "studyMode": "understanding-recite",
+      "studyModeLabel": "理解性背诵",
+      "tags": ["project-management", "risk", "demo"]
+    }
+  ]
+}
